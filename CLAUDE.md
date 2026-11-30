@@ -37,7 +37,7 @@ The owner is a web developer who builds custom WordPress themes and plugins. Inf
 | `src/compare.ts` | Ours vs. Yours, and meaningful changes |
 | `src/delay.ts` | The expected delay for the month of travel, from DOT's monthly rows (the row format `data` publishes) |
 | `src/airports.ts` | Ranking airport pairs; too close to fly |
-| `src/notes.ts` | "You'd have missed this" notes |
+| `src/notes.ts` | "Worth knowing" notes |
 | `src/validate.ts` | Ranges for answers and assumptions |
 | `src/take/` | Our take: the prompt, its input, figures, the check, filling, and the code-written summary |
 | `test/` | Vitest tests; `test/fixtures.ts` has the sample matchups (made-up figures) |

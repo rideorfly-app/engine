@@ -1,5 +1,5 @@
 /*
- * "You'd have missed this" notes: one or two short lines on the costs and
+ * "Worth knowing" notes: one or two short lines on the costs and
  * delays people tend to forget. Rules pick them, in priority order, so the
  * same matchup always gets the same notes.
  */

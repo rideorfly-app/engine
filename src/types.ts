@@ -390,7 +390,7 @@ export interface Question {
 	limitHours: Hours;
 }
 
-/** A "you'd have missed this" note. */
+/** A "Worth knowing" note. */
 export interface Note {
 	id: string;
 	text: string;
