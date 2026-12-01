@@ -1,0 +1,71 @@
+name: Publish to npm
+
+# Starts when the owner publishes a release drafted by "Draft release". It
+# rebuilds the engine, checks the bytes match the file attached to the release,
+# and publishes to npm through trusted publishing: no npm token is stored
+# anywhere. Stable versions go under `latest`, pre-releases under `next`.
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+  id-token: write # trusted publishing and provenance
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.release.tag_name }}
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          registry-url: https://registry.npmjs.org
+
+      # Trusted publishing needs npm 11.5.1 or newer.
+      - name: Check npm is new enough
+        run: |
+          have=$(npm --version)
+          echo "npm $have"
+          if [[ "$(printf '%s\n11.5.1\n' "$have" | sort -V | head -n1)" != "11.5.1" ]]; then
+            echo "::error::npm $have is too old for trusted publishing (needs 11.5.1 or newer). Raise the Node version in .nvmrc."
+            exit 1
+          fi
+
+      - name: The tag must match package.json
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if [[ "v$version" != "${{ github.event.release.tag_name }}" ]]; then
+            echo "::error::The release is ${{ github.event.release.tag_name }} but package.json says $version."
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_ENV"
+
+      # Installing also builds dist/engine.min.js, through the `prepare` script.
+      - run: npm ci
+      - run: npm run verify
+
+      - name: The build must match the file on the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir attached
+          gh release download "${{ github.event.release.tag_name }}" --pattern engine.min.js --dir attached
+          if ! cmp attached/engine.min.js dist/engine.min.js; then
+            echo "::error::Rebuilding this commit gave different bytes from the file attached to the release. Nothing was published."
+            exit 1
+          fi
+
+      - name: Publish
+        run: |
+          if [[ "${{ github.event.release.prerelease }}" == "true" ]]; then
+            tag=next
+          else
+            tag=latest
+          fi
+          npm publish --access public --provenance --tag "$tag"
