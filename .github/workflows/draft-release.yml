@@ -1,0 +1,102 @@
+name: Draft release
+
+# Started by hand from the Actions tab ("Run workflow"). It checks and builds the
+# engine, then drafts a GitHub release named for the version in package.json,
+# with the built file attached. Nothing is published: the owner reads the draft
+# and clicks Publish, which starts the "Publish to npm" workflow.
+#
+# A stable version (such as 1.4.2) can be drafted only from master. A
+# pre-release (such as 1.5.0-beta.1) can be drafted from any branch.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write # to create the draft release
+
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      # Installing also builds dist/engine.min.js, through the `prepare` script.
+      - run: npm ci
+
+      - name: Work out the version
+        id: version
+        run: |
+          version=$(node -p "require('./package.json').version")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [[ "$version" == *-* ]]; then
+            echo "prerelease=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "prerelease=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Stable versions come from master only
+        if: steps.version.outputs.prerelease == 'false' && github.ref != 'refs/heads/master'
+        run: |
+          echo "::error::${{ steps.version.outputs.version }} is a stable version, so it can be drafted only from master (this run is on ${{ github.ref_name }}). Pick master in 'Use workflow from', or give package.json a pre-release version such as 1.5.0-beta.1."
+          exit 1
+
+      - name: The version must be new
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v${{ steps.version.outputs.version }}"
+          if git ls-remote --exit-code --tags origin "refs/tags/$tag" > /dev/null; then
+            echo "::error::The tag $tag already exists. Published versions can't be reused: raise the version in package.json."
+            exit 1
+          fi
+          if gh release view "$tag" > /dev/null 2>&1; then
+            echo "::error::A release named $tag already exists (maybe an unpublished draft). Delete the draft or raise the version."
+            exit 1
+          fi
+
+      # The same checks CI runs. `npm run verify` builds the engine again, so the
+      # file attached below is the one that passed them.
+      - run: npm run verify
+
+      - name: Notes from the changelog
+        run: |
+          version="${{ steps.version.outputs.version }}"
+          awk -v v="$version" '
+            $0 ~ "^## " v "( |$)" { found = 1; next }
+            found && /^## / { exit }
+            found { print }
+          ' CHANGELOG.md > notes.md
+          if ! grep -q '[^[:space:]]' notes.md; then
+            echo "::error::CHANGELOG.md has no '## $version' section. Add one before drafting."
+            exit 1
+          fi
+          {
+            echo
+            echo "Integrity of \`engine.min.js\`:"
+            echo
+            echo '```'
+            echo "sha256  $(sha256sum dist/engine.min.js | cut -d' ' -f1)"
+            echo "sha384  $(openssl dgst -sha384 -binary dist/engine.min.js | openssl base64 -A)"
+            echo '```'
+          } >> notes.md
+
+      - name: Draft the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${{ steps.version.outputs.version }}"
+          flags=(--draft --target "$GITHUB_SHA" --title "v$version" --notes-file notes.md)
+          if [[ "${{ steps.version.outputs.prerelease }}" == "true" ]]; then
+            flags+=(--prerelease)
+          fi
+          gh release create "v$version" dist/engine.min.js "${flags[@]}"
+          {
+            echo "### Drafted v$version"
+            echo
+            echo "Review it under Releases, then click Publish to send it to npm."
+          } >> "$GITHUB_STEP_SUMMARY"
