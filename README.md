@@ -61,7 +61,7 @@ You'll need [Git](https://git-scm.com) and [Node.js](https://nodejs.org) 24. The
 
 ## Using it in code
 
-Not on npm yet. Once it is:
+Install it from npm with `npm install @rideorfly/engine`, then:
 
 ```ts
 import { checkTake, score, validateAnswers } from '@rideorfly/engine';
@@ -104,7 +104,7 @@ Test data is made up. It never comes from Google, whose route results can't be s
 
 ## Checking the live site
 
-Once releases begin, each one is built by GitHub Actions, attached to its GitHub release, and published to npm with provenance, which links the package to the exact commit it was built from. Ride or Fly will serve that file unchanged and list its version and hash on its Verify page, so anyone can compare the code running on the site with the code here.
+Each release is built by GitHub Actions, attached to its GitHub release, and published to npm with provenance, which links the package to the exact commit it was built from. Ride or Fly will serve that file unchanged and list its version and hash on its Verify page, so anyone can compare the code running on the site with the code here.
 
 ## License
 

@@ -2,7 +2,7 @@
 
 The public, open-source scoring engine for Ride or Fly (Apache 2.0). It turns a trip's answers and the app's lookup data into line items, scores time, cost, and comfort, and decides which way the numbers lean. It also holds the Our take prompt, the input builder, and the output check. The full design is "The scoring engine" section of `../plan/MVP Plan.md`, which is the source of truth. Check it before changing a formula or default, and point out anything that conflicts with it.
 
-The private `app` repo installs this package at one exact version. The public `data` repo, which holds the batch data jobs, installs it too (from a pinned commit on GitHub until the engine is on npm). Both depend on the engine, never the reverse: the engine never reads `data`, and its tests use their own sample files.
+The private `app` repo installs this package at one exact version. The public `data` repo, which holds the batch data jobs, installs it too. Both pin an exact version from npm. Both depend on the engine, never the reverse: the engine never reads `data`, and its tests use their own sample files.
 
 ## About the owner
 
@@ -20,7 +20,7 @@ The owner is a web developer who builds custom WordPress themes and plugins. Inf
 - **The engine stays pure.** No network calls, no Cloudflare or Node-only dependencies, no reading the clock or randomness inside scoring. The same inputs must always give the same output, in the browser and on the server.
 - **Any change that can move a result** (a formula, a default, a threshold) is a new minor version, with a changelog entry saying what moved.
 - **The npm package holds only the built engine,** the prompt, and the default assumptions. The benchmark trips stay out of it, so they never change its hash.
-- **Releases (see "Build and publish" in the plan).** `.github/workflows/draft-release.yml`, started by hand, runs `npm run verify` and drafts a GitHub release named for the version in `package.json`, with the built file attached and the changelog's section as notes. Stable versions are drafted only from `master`; pre-releases (such as `1.5.0-beta.1`) from any branch. The owner publishes the draft, which starts `.github/workflows/publish.yml`: it rebuilds, checks the bytes match the attached file, and publishes to npm through trusted publishing: stable versions under `latest`, pre-releases under `next`. **Neither workflow has run yet, and the npm side isn't set up** (the `rideorfly` organization on npm, the package's trusted publisher pointing at `publish.yml`, and immutable releases switched on in the repo's settings).
+- **Releases (see "Build and publish" in the plan).** `.github/workflows/draft-release.yml`, started by hand, runs `npm run verify` and drafts a GitHub release named for the version in `package.json`, with the built file attached and the changelog's section as notes. Stable versions are drafted only from `master`; pre-releases (such as `1.5.0-beta.1`) from any branch. The owner publishes the draft, which starts `.github/workflows/publish.yml`: it rebuilds, checks the bytes match the attached file, and publishes to npm through trusted publishing: stable versions under `latest`, pre-releases under `next`. **Version 0.1.0 was released this way on 2026-11-30**; the package's trusted publisher on npm points at `publish.yml`.
 
 ## Files
 
