@@ -2,7 +2,7 @@
 
 The open-source scoring engine behind [Ride or Fly](https://rideorfly.app), a tool that helps people decide whether to drive or fly for a one-way trip in the US. It weighs time, cost, and comfort.
 
-**Status:** in development. Nothing is published yet.
+**Status:** in development. Releases are published to npm as `@rideorfly/engine`.
 
 ## What it does
 
@@ -22,7 +22,7 @@ It's a pure function. The same inputs always give the same result, and it never 
 | Test matchups and benchmark trips | Sample trips with expected results, and trips with real figures used to check the engine's accuracy |
 | A sample trip | `examples/trip.json`, to score with `npm run try` (see Try it) |
 
-The public data the app passes in, such as DOT flight history and gas prices, comes from a separate public [`data` repo](https://github.com/rideorfly-app/data) (in development), which will also publish a monthly accuracy report on the engine's flight-time estimates. Reports and other news are announced at [open.rideorfly.app](https://open.rideorfly.app), the organization's GitHub Discussions.
+The public data the app passes in, such as DOT flight history and gas prices, comes from a separate public [`data` repo](https://github.com/rideorfly-app/data) (in development), which also publishes a monthly accuracy report on the engine's flight-time estimates. Reports and other news are announced at [open.rideorfly.app](https://open.rideorfly.app), the organization's GitHub Discussions.
 
 ## Try it
 
